@@ -13,11 +13,11 @@ async function open_(p,quiet){
  try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
  k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from(atob(S),c=>c.charCodeAt(0))},m,{name:'AES-GCM',length:256},false,['decrypt']);
  const d=async b=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
- a=new TextDecoder().decode(await d(a));f=await d(f)}catch(e){st('removeItem');return say(quiet?'':'Heslo nesedí. Zkus ho zadat znovu.')}
- st('setItem',p);const n=new DataView(f.buffer).getUint32(0),U={};let o=4+n;
+ a=new TextDecoder().decode(await d(a));f=await d(f)}catch(e){st('removeItem');return say(quiet?'Zadej heslo znovu.':'Heslo nesedí. Zkus ho zadat znovu.')}
+ st('setItem',p);history.replaceState(null,'',location.pathname+'#'+p);const n=new DataView(f.buffer).getUint32(0),U={};let o=4+n;
  for(const[x,l]of JSON.parse(new TextDecoder().decode(f.slice(4,4+n)))){U[x]=URL.createObjectURL(new Blob([f.slice(o,o+l)],{type:x.endsWith('webp')?'image/webp':'image/jpeg'}));o+=l}
  a=a.replace(/[\w-]+\.(?:jpg|webp)/g,x=>U[x]||x);
  document.open();document.write(a);document.close()}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();open_(document.getElementById('h').value)};
-const h=nm(location.hash);if(h)history.replaceState(null,'',location.pathname);const p0=h||st('getItem');if(p0)open_(p0,!h);
+const h=nm(location.hash);const p0=h||st('getItem');if(p0)open_(p0,!h);
 </script></body></html>
