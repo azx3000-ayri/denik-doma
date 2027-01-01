@@ -8,15 +8,15 @@ const S="y7Dttff1Cf4QFm9jQtbJBg==",say=t=>document.querySelector('p').textConten
 const get=async n=>{const r=await fetch(n,{cache:'no-cache'});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())};
 const nm=p=>p.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function open_(p,quiet){
- say('Otevírám…');p=nm(p);let a,f,k;
- try{[a,f]=await Promise.all([get('a.bin'),get('f.bin')])}catch(e){return say('Stránku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.')}
+ say('Otevírám…');p=nm(p);let a,f,k;const B=["f.bin", "g.bin"];
+ try{[a,...f]=await Promise.all(['a.bin',...B].map(get))}catch(e){return say('Stránku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.')}
  try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
  k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from(atob(S),c=>c.charCodeAt(0))},m,{name:'AES-GCM',length:256},false,['decrypt']);
  const d=async b=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
- a=new TextDecoder().decode(await d(a));f=await d(f)}catch(e){st('removeItem');return say(quiet?'Zadej heslo znovu.':'Heslo nesedí. Zkus ho zadat znovu.')}
- st('setItem',p);history.replaceState(null,'',location.pathname+'#'+p);const n=new DataView(f.buffer).getUint32(0),U={};let o=4+n;
- for(const[x,l]of JSON.parse(new TextDecoder().decode(f.slice(4,4+n)))){U[x]=URL.createObjectURL(new Blob([f.slice(o,o+l)],{type:x.endsWith('webp')?'image/webp':'image/jpeg'}));o+=l}
- a=a.replace(/[\w-]+\.(?:jpg|webp)/g,x=>U[x]||x);
+ a=new TextDecoder().decode(await d(a));f=await Promise.all(f.map(d))}catch(e){st('removeItem');return say(quiet?'Zadej heslo znovu.':'Heslo nesedí. Zkus ho zadat znovu.')}
+ st('setItem',p);history.replaceState(null,'',location.pathname+'#'+p);const U={};for(const g of f){const n=new DataView(g.buffer).getUint32(0);let o=4+n;
+ for(const[x,l]of JSON.parse(new TextDecoder().decode(g.slice(4,4+n)))){U[x]=URL.createObjectURL(new Blob([g.slice(o,o+l)],{type:x.endsWith('webp')?'image/webp':x.endsWith('mp4')?'video/mp4':'image/jpeg'}));o+=l}}
+ a=a.replace(/[\w-]+\.(?:jpg|webp|mp4)/g,x=>U[x]||x);
  document.open();document.write(a);document.close()}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();open_(document.getElementById('h').value)};
 const h=nm(location.hash);const p0=h||st('getItem');if(p0)open_(p0,!h);
