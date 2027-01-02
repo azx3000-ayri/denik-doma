@@ -8,16 +8,20 @@ const S="y7Dttff1Cf4QFm9jQtbJBg==",say=t=>document.querySelector('p').textConten
 const get=async n=>{const r=await fetch(n,{cache:'no-cache'});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())};
 const nm=p=>p.toLowerCase().replace(/[^a-z0-9]/g,'');
 async function open_(p,quiet){
- say('Otevírám…');p=nm(p);let a,f,k;const B=["f.bin", "g.bin", "h.bin", "i.bin"];
- try{[a,...f]=await Promise.all(['a.bin',...B].map(get))}catch(e){return say('Stránku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.')}
+ say('Otevírám…');p=nm(p);let a,k,d;const B=["f.bin", "g.bin", "h.bin", "i.bin"];
+ try{a=await get('a.bin')}catch(e){return say('Stránku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.')}
  try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
  k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from(atob(S),c=>c.charCodeAt(0))},m,{name:'AES-GCM',length:256},false,['decrypt']);
- const d=async b=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
- a=new TextDecoder().decode(await d(a));f=await Promise.all(f.map(d))}catch(e){st('removeItem');return say(quiet?'Zadej heslo znovu.':'Heslo nesedí. Zkus ho zadat znovu.')}
- st('setItem',p);history.replaceState(null,'',location.pathname+'#'+p);const U={};for(const g of f){const n=new DataView(g.buffer).getUint32(0);let o=4+n;
- for(const[x,l]of JSON.parse(new TextDecoder().decode(g.slice(4,4+n)))){U[x]=URL.createObjectURL(new Blob([g.slice(o,o+l)],{type:x.endsWith('webp')?'image/webp':x.endsWith('mp4')?'video/mp4':'image/jpeg'}));o+=l}}
- a=a.replace(/[\w-]+\.(?:jpg|webp|mp4)/g,x=>U[x]||x);
- document.open();document.write(a);document.close()}
+ d=async b=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
+ a=new TextDecoder().decode(await d(a))}catch(e){st('removeItem');return say(quiet?'Zadej heslo znovu.':'Heslo nesedí. Zkus ho zadat znovu.')}
+ st('setItem',p);history.replaceState(null,'',location.pathname+'#'+p);
+ a=a.replace('</head>','<style>img[src^="data:,"]{color:transparent}</style></head>').replace(/[\w-]+\.(?:jpg|webp|mp4)/g,x=>'data:,'+x);
+ document.open();document.write(a);document.close();
+ const U={},z=()=>document.querySelectorAll('[src^="data:,"]').forEach(e=>{const u=U[e.getAttribute('src').slice(6)];if(u)e.src=u})||document.querySelectorAll('[srcset^="data:,"]').forEach(e=>{const u=U[e.getAttribute('srcset').slice(6)];if(u)e.srcset=u});
+ new MutationObserver(z).observe(document.documentElement,{childList:true,subtree:true});
+ const w=async(n,i)=>{try{const g=await d(await get(n)),l=new DataView(g.buffer).getUint32(0);let o=4+l;
+ for(const[x,c]of JSON.parse(new TextDecoder().decode(g.slice(4,4+l)))){U[x]=URL.createObjectURL(new Blob([g.slice(o,o+c)],{type:x.endsWith('webp')?'image/webp':x.endsWith('mp4')?'video/mp4':'image/jpeg'}));o+=c}z()}catch(e){if(i<4)setTimeout(()=>w(n,i+1),3000*(i+1))}};
+ B.forEach(n=>w(n,0))}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();open_(document.getElementById('h').value)};
 const h=nm(location.hash);const p0=h||st('getItem');if(p0)open_(p0,!h);
 </script></body></html>
